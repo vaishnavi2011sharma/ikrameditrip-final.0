@@ -1,0 +1,12 @@
+import * as React from "react";
+import { createRoot } from "react-dom/client";
+declare const window: any;
+import * as Doctors from "@/routes/doctors";
+import * as Hospitals from "@/routes/hospitals";
+import * as Treatments from "@/routes/treatments";
+const mods: any = { doctors: Doctors, hospitals: Hospitals, treatments: Treatments };
+const page = new URLSearchParams(location.search).get("page") ?? "treatments";
+const D = window.__ALL__;
+window.__DATA__ = page === "doctors" ? { list: D.doctors, facets: D.facets } : page === "hospitals" ? { list: D.hospitals, facets: D.facets } : { departments: D.departments };
+const C = mods[page].Route.options.component;
+createRoot(document.getElementById("root")!).render(<C />);
