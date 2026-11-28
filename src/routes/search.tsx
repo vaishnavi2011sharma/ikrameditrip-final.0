@@ -5,17 +5,7 @@ import { searchSite } from "@/lib/data-fns";
 import { str } from "@/lib/search";
 
 export const Route = createFileRoute("/search")({
-validateSearch: (s: Record<string, unknown>) => {
-  const q = str(s["q"]);
-  const department = str(s["department"]);
-  const city = str(s["city"]);
-
-  return {
-    ...(q !== undefined && { q }),
-    ...(department !== undefined && { department }),
-    ...(city !== undefined && { city }),
-  };
-},
+  validateSearch: (s: Record<string, unknown>) => ({ q: str(s.q), department: str(s.department), city: str(s.city) }),
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => ({ results: await searchSite({ data: deps }) }),
   head: () => ({

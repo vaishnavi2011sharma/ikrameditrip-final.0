@@ -23,6 +23,8 @@ export const site = {
     linkedin: "https://www.linkedin.com/company/linkedin-ikrameditrip/",
     youtube: "https://www.youtube.com/@Ikrameditrip",
   },
+  /** Channel id of @Ikrameditrip (read from the channel page); used only to read the channel's public video feed. */
+  youtubeChannelId: "UCFPZqESD-YOOLxg35klgZOQ",
 };
 
 export const specialties = [

@@ -177,3 +177,55 @@ test("nov26: hospitals page has a hero banner image", () => {
   assert.ok(ex("public/hospitals/hero-banner.webp"));
   assert.match(rf("src/routes/hospitals.tsx", "utf8"), /hero-banner\.webp/);
 });
+
+// ---- Nov 28: hospital tables keep every supplied line ----
+import { buildRows } from "../src/data/hospital-table-rows";
+import * as pubRepo from "../src/backend/repo/public";
+import type { ContentBlock } from "../src/data/content-types";
+
+function allText(bs: ContentBlock[]): string[] {
+  const out: string[] = [];
+  const li = (items: { text: string; children?: any[] }[]) => items.forEach((i) => { out.push(i.text); if (i.children) li(i.children); });
+  for (const b of bs) { if (b.t === "list") li(b.items); else if ("text" in b) out.push(b.text); }
+  return out;
+}
+test("nov28: every hospital's facilities/treatments text survives the table layout (nothing dropped, nothing added)", () => {
+  const d = openDb(":memory:"); seed(d);
+  const FAC = /support|additional|facilit|international patient|patient services|infrastructure/i, TR = /treatment|centres? of excellence|speciali|services offered/i;
+  let tables = 0;
+  for (const r of d.prepare("SELECT slug FROM hospitals WHERE published = 1").all() as { slug: string }[]) {
+    const h: any = pubRepo.getHospital(d, r.slug);
+    const bl: ContentBlock[] = h?.profile?.blocks ?? [];
+    const groups: { heading: string | null; blocks: ContentBlock[] }[] = [{ heading: null, blocks: [] }];
+    for (const b of bl) { if (b.t === "h" && b.lvl === 2) groups.push({ heading: b.text, blocks: [] }); else groups[groups.length - 1]!.blocks.push(b); }
+    for (const g of groups.filter((x) => x.heading && (FAC.test(x.heading) || TR.test(x.heading)))) {
+      tables++;
+      const { intro, rows } = buildRows(g.blocks);
+      const shown: string[] = [...intro];
+      for (const row of rows) {
+        if ("items" in row) { if (row.category) shown.push(row.category); const walk = (xs: any[]) => xs.forEach((i) => { shown.push(i.text); if (i.children) walk(i.children); }); walk(row.items); }
+        else shown.push(...allText([row.note]));
+      }
+      const want = allText(g.blocks);
+      assert.deepEqual([...shown].sort(), [...want].sort(), `${r.slug} / ${g.heading}`);
+    }
+  }
+  assert.ok(tables >= 20, `tables checked: ${tables}`);
+});
+
+// ---- Nov 28: YouTube ----
+import { parseFeed, channelVideos, _resetYoutubeCache } from "../src/backend/youtube";
+test("nov28: youtube feed parsing, validation, failure fallback (feed is a fixture, not the live channel)", async () => {
+  const xml = `<feed><entry><yt:videoId>abcDEF12345</yt:videoId><title>Hello &amp; welcome</title></entry><entry><yt:videoId>bad</yt:videoId><title>x</title></entry><entry><yt:videoId>ZZZZZZZZZZ-</yt:videoId><title>Second</title></entry></feed>`;
+  assert.deepEqual(parseFeed(xml), [{ id: "abcDEF12345", title: "Hello & welcome" }, { id: "ZZZZZZZZZZ-", title: "Second" }]);
+  _resetYoutubeCache();
+  assert.deepEqual(await channelVideos((async () => { throw new Error("offline"); }) as unknown as typeof fetch), []);
+  const ok = (async () => ({ ok: true, text: async () => xml })) as unknown as typeof fetch;
+  assert.equal((await channelVideos(ok)).length, 2);
+  assert.equal((await channelVideos((async () => { throw new Error("x"); }) as unknown as typeof fetch)).length, 2); // cached
+  const src = rf("src/components/site/YoutubeSection.tsx", "utf8");
+  assert.match(src, /Visit Our YouTube Channel/);
+  assert.match(src, /youtube\.com\/watch\?v=/);
+  assert.ok(!/<iframe/.test(src), "videos are not embedded");
+  assert.match(rf("src/routes/__root.tsx", "utf8"), /<YoutubeSection \/>\s*<MapSection \/>/);
+});

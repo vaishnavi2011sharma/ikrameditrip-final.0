@@ -3,6 +3,7 @@ import { MapPin } from "lucide-react";
 import { AppointmentForm } from "@/components/site/AppointmentForm";
 import { Breadcrumbs, ExpandableDoctors, HospitalPhoto, TextBlock } from "@/components/site/cards";
 import { RichContent } from "@/components/site/RichContent";
+import { GroupTable } from "@/components/site/HospitalTables";
 import type { ContentBlock } from "@/data/content-types";
 import { HOSPITAL_DOCTORS_INITIAL } from "@/data/ui-config";
 import { getHospital } from "@/lib/data-fns";
@@ -127,10 +128,7 @@ function HospitalPage() {
         <section id="facilities" className={section} aria-label="Facilities">
           <h2 className={h2}>Facilities</h2>
           {facilities.map((g, i) => (
-            <div key={i} className="mt-4 max-w-4xl">
-              <h3 className="text-lg font-semibold text-foreground">{g.heading}</h3>
-              <RichContent blocks={g.blocks} />
-            </div>
+            <GroupTable key={i} title={g.heading ?? "Facilities"} blocks={g.blocks} />
           ))}
         </section>
       ) : null}
@@ -161,10 +159,7 @@ function HospitalPage() {
             </div>
           ) : null}
           {treatmentGroups.map((g, i) => (
-            <div key={i} className="mt-4 max-w-4xl">
-              <h3 className="text-lg font-semibold text-foreground">{g.heading}</h3>
-              <RichContent blocks={g.blocks} />
-            </div>
+            <GroupTable key={i} title={g.heading ?? "Treatments"} blocks={g.blocks} />
           ))}
         </section>
       ) : null}

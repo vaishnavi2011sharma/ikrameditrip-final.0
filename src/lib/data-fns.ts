@@ -74,9 +74,9 @@ export const getNav = createServerFn({ method: "GET" }).handler(
 
 export const searchSite = createServerFn({ method: "GET" })
   .inputValidator((d: { q?: string; department?: string; city?: string }) => ({
-    ...(d.q !== undefined ? { q: d.q.slice(0, 80) } : {}),
-    ...(d.department !== undefined ? { department: d.department.slice(0, 100) } : {}),
-    ...(d.city !== undefined ? { city: d.city.slice(0, 100) } : {}),
+    q: d.q?.slice(0, 80),
+    department: d.department?.slice(0, 100),
+    city: d.city?.slice(0, 100),
   }))
   .handler(async ({ data }) =>
     (await pub()).searchAll(await db(), data) as unknown as {
@@ -93,3 +93,7 @@ export const getDepartmentExtras = createServerFn({ method: "GET" })
 export const getCostPageData = createServerFn({ method: "GET" })
   .inputValidator(slugInput)
   .handler(async ({ data }) => (await pub()).getCostPageData(await db(), data.slug) as unknown as T.CostPageData | null);
+
+export const getYoutubeVideos = createServerFn({ method: "GET" }).handler(
+  async () => (await import("../backend/youtube")).channelVideos() as Promise<{ id: string; title: string }[]>,
+);
