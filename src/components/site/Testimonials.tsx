@@ -28,11 +28,11 @@ export function Testimonials({ items }: { items: Real[] }) {
         <h2 id="feedback-h" className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           What our patients say
         </h2>
-        {/* {!real ? (
+        {!real ? (
           <p role="note" className="mt-4 inline-flex max-w-2xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
             Sample testimonials: the names and messages below are fictional examples shown to demonstrate the layout. They are not real patients or verified reviews. Genuine feedback will replace them once patients have given written consent.
           </p>
-        ) : null} */}
+        ) : null}
 
         <Carousel opts={{ align: "start", loop: false }} className="mt-10 px-10">
           <CarouselContent>
@@ -40,9 +40,9 @@ export function Testimonials({ items }: { items: Real[] }) {
               <CarouselItem key={c.key} className="basis-full md:basis-1/2 lg:basis-1/3">
                 <figure className="relative h-full rounded-3xl border border-border bg-card p-7 shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lift">
                   <Quote aria-hidden className="h-8 w-8 text-primary/25" />
-                  {/* {!real ? (
+                  {!real ? (
                     <span className="absolute right-5 top-5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-900">Sample</span>
-                  ) : null} */}
+                  ) : null}
                   <blockquote className="mt-3 text-[15px] leading-relaxed text-foreground">{c.quote}</blockquote>
                   <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-4">
                     {c.img ? (
